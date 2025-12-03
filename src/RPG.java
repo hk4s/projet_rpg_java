@@ -42,7 +42,18 @@ public class RPG {
         return baseDommages + dommagesSupplementaires;
     }
 
-        public static void combat(String nom1, int pv1, int force1, int agilite1, String nom2, int pv2, int force2, int agilite2) {
+    public static boolean determinerPremierAttaquant(int agilite1, int agilite2) {
+        Random random = new Random();
+        if (agilite1 > agilite2) {
+            return random.nextInt(100) < 70;
+        } else if (agilite2 > agilite1) {
+            return random.nextInt(100) >= 30;
+        } else {
+            return random.nextBoolean();
+        }
+    }
+
+    public static void combat(String nom1, int pv1, int force1, int agilite1, String nom2, int pv2, int force2, int agilite2) {
         int pvActuel1 = pv1;
         int pvActuel2 = pv2;
         int tour = 1;
@@ -52,29 +63,59 @@ public class RPG {
         System.out.println("=====================================\n");
         pause(1000);
 
+        boolean joueur1Commence = determinerPremierAttaquant(agilite1, agilite2);
+        System.out.println("🎲 Détermination de l'initiative...");
+        pause(800);
+        System.out.println("⚡ " + (joueur1Commence ? nom1 : nom2) + " commence le combat !\n");
+        pause(1000);
+
         while (pvActuel1 > 0 && pvActuel2 > 0) {
             System.out.println("--- Tour " + tour + " ---");
             
-            int dommage1 = calculerDommageAvecStats(force1, agilite1);
-            pvActuel2 -= dommage1;
-            System.out.println(nom1 + " attaque " + nom2 + " et inflige " + dommage1 + " dommages !");
-            System.out.println(nom2 + " : " + (pvActuel2 > 0 ? pvActuel2 : 0) + " PV");
-            pause(800);
+            if (joueur1Commence) {
+                int dommage1 = calculerDommageAvecStats(force1, agilite1);
+                pvActuel2 -= dommage1;
+                System.out.println(nom1 + " attaque " + nom2 + " et inflige " + dommage1 + " dommages !");
+                System.out.println(nom2 + " : " + (pvActuel2 > 0 ? pvActuel2 : 0) + " PV");
+                pause(800);
 
-            if (pvActuel2 <= 0) {
-                System.out.println(nom2 + " est mort !");
-                break;
-            }
+                if (pvActuel2 <= 0) {
+                    System.out.println(nom2 + " est mort !");
+                    break;
+                }
 
-            int dommage2 = calculerDommageAvecStats(force2, agilite2);
-            pvActuel1 -= dommage2;
-            System.out.println(nom2 + " attaque " + nom1 + " et inflige " + dommage2 + " dommages !");
-            System.out.println(nom1 + " : " + (pvActuel1 > 0 ? pvActuel1 : 0) + " PV");
-            pause(800);
+                int dommage2 = calculerDommageAvecStats(force2, agilite2);
+                pvActuel1 -= dommage2;
+                System.out.println(nom2 + " attaque " + nom1 + " et inflige " + dommage2 + " dommages !");
+                System.out.println(nom1 + " : " + (pvActuel1 > 0 ? pvActuel1 : 0) + " PV");
+                pause(800);
 
-            if (pvActuel1 <= 0) {
-                System.out.println(nom1 + " est mort !");
-                break;
+                if (pvActuel1 <= 0) {
+                    System.out.println(nom1 + " est mort !");
+                    break;
+                }
+            } else {
+                int dommage2 = calculerDommageAvecStats(force2, agilite2);
+                pvActuel1 -= dommage2;
+                System.out.println(nom2 + " attaque " + nom1 + " et inflige " + dommage2 + " dommages !");
+                System.out.println(nom1 + " : " + (pvActuel1 > 0 ? pvActuel1 : 0) + " PV");
+                pause(800);
+
+                if (pvActuel1 <= 0) {
+                    System.out.println(nom1 + " est mort !");
+                    break;
+                }
+
+                int dommage1 = calculerDommageAvecStats(force1, agilite1);
+                pvActuel2 -= dommage1;
+                System.out.println(nom1 + " attaque " + nom2 + " et inflige " + dommage1 + " dommages !");
+                System.out.println(nom2 + " : " + (pvActuel2 > 0 ? pvActuel2 : 0) + " PV");
+                pause(800);
+
+                if (pvActuel2 <= 0) {
+                    System.out.println(nom2 + " est mort !");
+                    break;
+                }
             }
 
             System.out.println();
@@ -92,9 +133,9 @@ public class RPG {
     
     public static void main(String[] args) {
         afficherBienvenue();
-        afficherCombattant("Iop");
+        afficherCombattant("Guerrier");
         pause(500); 
-        afficherCombattant("Féca");
+        afficherCombattant("Mage");
         pause(1500);
         afficherCaracteristiques("Iop", 250, 50, 120, 30, 40, 60);
         pause(1500);
@@ -124,6 +165,8 @@ public class RPG {
 
         int dommageFeca = calculerDommageAvecStats(60, 45);
         System.out.println("Dommage Féca (Force: 60, Agilité: 45) : " + dommageFeca);
+
+        pause(2000);
 
         combat("Iop", 250, 120, 40, "Féca", 300, 60, 45);
     }
